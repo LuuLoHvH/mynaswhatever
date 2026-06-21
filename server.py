@@ -28,6 +28,24 @@ except ImportError:
 
 IS_WINDOWS = platform.system() == "Windows"
 
+def get_cpu_model():
+    """Get exact CPU model name (e.g., 'Intel Core i7-8700') instead of family."""
+    if IS_WINDOWS:
+        try:
+            import subprocess
+            result = subprocess.run(
+                ["wmic", "cpu", "get", "name"],
+                capture_output=True, text=True, timeout=5
+            )
+            lines = result.stdout.strip().split("\n")
+            for line in lines:
+                line = line.strip()
+                if line and line.lower() != "name":
+                    return line.strip()
+        except Exception:
+            pass
+    return platform.processor() or "Unknown"
+
 # ── Config ────────────────────────────────────────────────────────────────────
 USERNAME  = os.environ.get("NAS_USER", "dell")
 PASSWORD  = os.environ.get("NAS_PASSWORD", "poqw")
@@ -107,9 +125,9 @@ def _hotplug_watcher():
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def human(n):
     for u in ("B","KB","MB","GB","TB","PB"):
-        if n < 1024: return f"{n:.1f} {u}"
+        if n < 1024: return f"{n:.1f}{u}"
         n /= 1024
-    return f"{n:.1f} PB"
+    return f"{n:.1f}PB"
 
 def uptime_str():
     d = timedelta(seconds=time.time() - psutil.boot_time())
@@ -242,7 +260,7 @@ def api_system():
             "threads":  psutil.cpu_count(logical=True),
             "per_core": psutil.cpu_percent(percpu=True, interval=None),
             "freq_mhz": round(freq.current) if freq else 0,
-            "model":    platform.processor() or "Unknown",
+            "model":    get_cpu_model(),
         },
         "ram": {
             "percent":   vm.percent,
