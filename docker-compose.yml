@@ -1,0 +1,60 @@
+# ── NAS Panel ─────────────────────────────────────────────────────────────────
+# Usage (PowerShell, dentro da pasta nas-panel):
+#   docker compose up -d          ← build + start em background
+#   docker compose logs -f        ← logs ao vivo
+#   docker compose restart        ← reiniciar após editar config
+#   docker compose down           ← parar tudo
+#
+# Acesse: http://localhost:5000
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  nas-panel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nas-panel
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      # ── EDITE AQUI ────────────────────────────────────────────────────────
+      NAS_USER: "dell"
+      NAS_PASSWORD: "poqw"
+      NAS_NAME: "NAS Panel"
+      # Drives que o file manager pode acessar (separados por vírgula)
+      # Deixe vazio para detectar todos os volumes montados automaticamente
+      ALLOWED_PATHS: ""
+      # ─────────────────────────────────────────────────────────────────────
+
+    volumes:
+      # Frontend — edite index.html sem precisar rebuildar
+      - ./frontend:/app/frontend:ro
+
+      # ── Monte seus HDs aqui ───────────────────────────────────────────────
+      # Windows + Docker Desktop: use a letra da unidade assim:
+      #   - d:/:/mnt/d          ← D:\ disponível em /mnt/d no container
+      #   - e:/:/mnt/e          ← E:\
+      #
+      # Depois ajuste ALLOWED_PATHS acima:
+      #   ALLOWED_PATHS: "/mnt/d,/mnt/e"
+      #
+      # Exemplo pronto (descomente e ajuste):
+      # - d:/:/mnt/d
+      # - e:/:/mnt/e
+      # ─────────────────────────────────────────────────────────────────────
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
