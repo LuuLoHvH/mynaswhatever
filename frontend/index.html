@@ -1342,6 +1342,8 @@ function updateSel() {
 function fileIcon(e) {
   if (e.is_dir) return 'folder';
   const x = e.ext;
+  if (['iso','img','dmg'].includes(x)) return 'disc';
+  if (['rblx','rbxl'].includes(x)) return 'package';
   if (['mp4','mkv','avi','mov','wmv'].includes(x)) return 'film';
   if (['mp3','flac','wav','aac','ogg'].includes(x)) return 'music';
   if (['jpg','jpeg','png','gif','webp','svg'].includes(x)) return 'image';
@@ -1350,6 +1352,7 @@ function fileIcon(e) {
   if (['py','js','ts','html','css','json','sh','bat'].includes(x)) return 'code-2';
   if (['doc','docx','txt','md'].includes(x)) return 'file-text';
   if (['xls','xlsx','csv'].includes(x)) return 'table-2';
+  if (['exe','msi'].includes(x)) return 'download';
   return 'file';
 }
 function fileCol(e) {
